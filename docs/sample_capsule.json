@@ -1,0 +1,265 @@
+{
+  "capsule_id": "cap_d2de4b3a1bd2",
+  "investigation_id": "inv_c5bd0875655e",
+  "version": 1,
+  "situation": "checkout-service 502s are elevated; failed checkouts are dominated by payment-service\u2192stripe timeout spans with rising retries. A recent deploy correlates in time but causality is unverified.",
+  "scope": {
+    "environment": "production",
+    "services": [
+      "checkout-service",
+      "payment-service"
+    ],
+    "symptom": "error-rate:HTTP_502:checkout",
+    "time_window": [
+      1784710800,
+      1784712600
+    ],
+    "question": "Why are checkout failures rising in production?"
+  },
+  "freshness": {
+    "evidence_as_of": 1784711700,
+    "age_seconds": -42994,
+    "status": "open",
+    "stale": false
+  },
+  "claims": {
+    "observed_fact": [
+      {
+        "id": "cl_dfd4689bce9b",
+        "statement": "checkout-service 502 error-rate is 9.1% (baseline 0.4%).",
+        "confidence": 0.95,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_8b1d8bc7ec20",
+            "kind": "metric",
+            "ref_id": "m_checkout_error_rate",
+            "excerpt": "checkout-service 502 error-rate 9.1% (baseline 0.4%)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 14800,
+            "query_fingerprint": "q_e670976816ffd8d1"
+          },
+          {
+            "id": "ev_7880f1379dce",
+            "kind": "alert",
+            "ref_id": "alert_checkout_5xx",
+            "excerpt": "FIRING: checkout-service 5xx ratio > 5% (threshold 1%) for 8m",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 2400,
+            "query_fingerprint": "q_2331564bb2267075"
+          }
+        ]
+      },
+      {
+        "id": "cl_41bc556c3768",
+        "statement": "payment-service\u2192stripe timeout spans are 18.1% of charge attempts (baseline 0.3%); they dominate the failed-checkout traces.",
+        "confidence": 0.92,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_a6e929c4ee24",
+            "kind": "metric",
+            "ref_id": "m_payment_stripe_timeout",
+            "excerpt": "payment-service\u2192stripe timeout spans 18.1% of charge attempts (baseline 0.3%)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 16500,
+            "query_fingerprint": "q_48add2f6f466c131"
+          },
+          {
+            "id": "ev_be92c431fbb6",
+            "kind": "trace",
+            "ref_id": "sig_502_stripe_timeout",
+            "excerpt": "HTTP_502:checkout \u2190 payment-service \u2190 stripe.charge timeout (430 traces)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 48000,
+            "query_fingerprint": "q_7017a29162f9ea49"
+          },
+          {
+            "id": "ev_84da29992a37",
+            "kind": "trace",
+            "ref_id": "4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d",
+            "excerpt": "trace 4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d: POST /checkout 502 \u2192 payment-service POST /charge \u2192 stripe.charge DEADLINE_EXCEEDED after 3 retries (root 4110ms)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 64000,
+            "query_fingerprint": "q_7abbd987120eb88a"
+          },
+          {
+            "id": "ev_87fdacd5960f",
+            "kind": "log",
+            "ref_id": "4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d",
+            "excerpt": "ERROR payment-service charge failed trace=4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d user=\u00abredacted:email\u00bb auth=Bearer \u00abredacted:token\u00bb upstream=stripe err=DEADLINE_EXCEEDED attempt=3",
+            "deep_link": "",
+            "redactions_applied": [
+              "email",
+              "bearer"
+            ],
+            "estimated_size_bytes": 7800,
+            "query_fingerprint": "q_6508f31aad977e35"
+          }
+        ]
+      }
+    ],
+    "comparison": [
+      {
+        "id": "cl_718a714a7b6d",
+        "statement": "POST /checkout p95 latency is 4110ms, 19.6\u00d7 the 210ms baseline.",
+        "confidence": 0.9,
+        "baseline": "210ms (preceding 30m)",
+        "evidence": [
+          {
+            "id": "ev_2de6351c0d8b",
+            "kind": "metric",
+            "ref_id": "m_checkout_p95",
+            "excerpt": "checkout-service POST /checkout p95 4110ms (baseline 210ms)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 13200,
+            "query_fingerprint": "q_7554e97365b8f1ae"
+          }
+        ]
+      },
+      {
+        "id": "cl_e8e95eb88a3f",
+        "statement": "payment-service charge retries are 122/min, 15.2\u00d7 the 8/min baseline.",
+        "confidence": 0.9,
+        "baseline": "8/min",
+        "evidence": [
+          {
+            "id": "ev_1c76125d866c",
+            "kind": "metric",
+            "ref_id": "m_payment_retries",
+            "excerpt": "payment-service charge retries 122/min (baseline 8/min)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 9100,
+            "query_fingerprint": "q_a19ed7a572caf523"
+          }
+        ]
+      }
+    ],
+    "correlation": [
+      {
+        "id": "cl_87813a7a2c8b",
+        "statement": "Deployment checkout-service@v2.4.1 landed shortly before failure onset. Two signals changed together; this correlation does NOT establish causation.",
+        "confidence": 0.5,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_8977bce162d0",
+            "kind": "deploy",
+            "ref_id": "checkout-service@v2.4.1",
+            "excerpt": "deploy checkout-service@v2.4.1 at T-6m before window start",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 1600,
+            "query_fingerprint": "q_7f966e39bfe07510"
+          }
+        ]
+      }
+    ],
+    "hypothesis": [
+      {
+        "id": "cl_4389df5c2a7d",
+        "statement": "The slow/timing-out external payment dependency may explain the rise in checkout 502s. This is a plausible explanation, not a confirmed root cause.",
+        "confidence": 0.55,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_a6e929c4ee24",
+            "kind": "metric",
+            "ref_id": "m_payment_stripe_timeout",
+            "excerpt": "payment-service\u2192stripe timeout spans 18.1% of charge attempts (baseline 0.3%)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 16500,
+            "query_fingerprint": "q_48add2f6f466c131"
+          },
+          {
+            "id": "ev_84da29992a37",
+            "kind": "trace",
+            "ref_id": "4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d",
+            "excerpt": "trace 4f1a9c2b7e0d5a6f3b8c1d2e4a5b6c7d: POST /checkout 502 \u2192 payment-service POST /charge \u2192 stripe.charge DEADLINE_EXCEEDED after 3 retries (root 4110ms)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 64000,
+            "query_fingerprint": "q_7abbd987120eb88a"
+          }
+        ]
+      }
+    ],
+    "known_unknown": [
+      {
+        "id": "cl_bc550470d529",
+        "statement": "Whether the deployment caused the incident is NOT established: error onset may predate full rollout, and the dominant failure is an external dependency timeout independent of the deploy.",
+        "confidence": 0.0,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_8977bce162d0",
+            "kind": "deploy",
+            "ref_id": "checkout-service@v2.4.1",
+            "excerpt": "deploy checkout-service@v2.4.1 at T-6m before window start",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 1600,
+            "query_fingerprint": "q_7f966e39bfe07510"
+          }
+        ]
+      }
+    ],
+    "action_candidate": [
+      {
+        "id": "cl_659337fb4ba6",
+        "statement": "Safe next step (read-only): compare the exact 502 onset timestamp against the deploy rollout-completion time per pod, and confirm stripe.charge timeout rate on the pre-deploy version. Do not roll back on correlation alone.",
+        "confidence": 0.7,
+        "baseline": "",
+        "evidence": [
+          {
+            "id": "ev_8977bce162d0",
+            "kind": "deploy",
+            "ref_id": "checkout-service@v2.4.1",
+            "excerpt": "deploy checkout-service@v2.4.1 at T-6m before window start",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 1600,
+            "query_fingerprint": "q_7f966e39bfe07510"
+          },
+          {
+            "id": "ev_a6e929c4ee24",
+            "kind": "metric",
+            "ref_id": "m_payment_stripe_timeout",
+            "excerpt": "payment-service\u2192stripe timeout spans 18.1% of charge attempts (baseline 0.3%)",
+            "deep_link": "",
+            "redactions_applied": [],
+            "estimated_size_bytes": 16500,
+            "query_fingerprint": "q_48add2f6f466c131"
+          }
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "facts": 4,
+    "hypotheses": 1,
+    "unknowns": 1,
+    "correlations": 1,
+    "actions": 1
+  },
+  "consumers": [
+    {
+      "consumer": "agent-A",
+      "event": "create",
+      "at": 1784668706
+    }
+  ],
+  "reused": false,
+  "policy": {
+    "redaction_enabled": true,
+    "raw_evidence_opt_in": false
+  }
+}

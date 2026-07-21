@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TraceDelta — evidence capsules</title>
+<style>
+  :root{--bg:#0e1117;--panel:#161b22;--panel2:#1c2230;--line:#2a3240;--fg:#e6edf3;--mut:#8b98a8;
+        --fact:#3fb950;--cmp:#58a6ff;--corr:#d29922;--hyp:#bc8cff;--unk:#f85149;--act:#39c5cf;--chip:#222b38;}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+  header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+  header h1{font-size:16px;margin:0;letter-spacing:.3px}
+  header .tag{color:var(--mut);font-size:12px}
+  .wrap{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 49px)}
+  .side{border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+  .side h2{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.08em;margin:16px 14px 6px}
+  .inv{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .inv:hover{background:var(--panel2)}
+  .inv.sel{background:var(--panel2);border-left:3px solid var(--cmp);padding-left:11px}
+  .inv .svc{font-weight:600}
+  .inv .meta{color:var(--mut);font-size:12px}
+  .main{overflow:auto;padding:18px 22px}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:var(--chip);color:var(--mut);margin-left:6px}
+  .badge.stale{background:#3a1d1d;color:#ffb4ab}
+  .badge.fresh{background:#132a17;color:#7ee787}
+  .situation{font-size:15px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cmp);padding:12px 14px;border-radius:8px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;color:var(--mut);font-size:12px;margin:10px 0}
+  .row .k{color:var(--fg)}
+  section h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .claim{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+  .claim .type{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:1px 7px;border-radius:8px;font-weight:700}
+  .t-observed_fact{background:#122a17;color:var(--fact)} .t-comparison{background:#0f2033;color:var(--cmp)}
+  .t-correlation{background:#2a2410;color:var(--corr)} .t-hypothesis{background:#241a33;color:var(--hyp)}
+  .t-known_unknown{background:#2a1414;color:var(--unk)} .t-action_candidate{background:#0f2a2c;color:var(--act)}
+  .claim .st{margin:6px 0 4px}
+  .conf{color:var(--mut);font-size:11px}
+  .ev{display:inline-flex;align-items:center;gap:5px;font-size:11px;background:var(--chip);color:var(--cmp);
+      border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:3px 5px 0 0;cursor:pointer}
+  .ev:hover{border-color:var(--cmp)}
+  .redact{color:var(--corr)}
+  .btn{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .btn:hover{border-color:var(--cmp)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}
+  select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .stat .n{font-size:20px;font-weight:700} .stat .l{color:var(--mut);font-size:11px}
+  .drawer{position:fixed;top:0;right:0;width:min(560px,92vw);height:100vh;background:var(--panel2);
+          border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.4);transform:translateX(100%);
+          transition:transform .18s ease;overflow:auto;z-index:20}
+  .drawer.open{transform:none}
+  .drawer .dh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .drawer pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);
+              border-radius:8px;padding:12px;margin:14px 16px;font:12px/1.5 ui-monospace,Menlo,monospace}
+  .kv{padding:2px 16px;color:var(--mut);font-size:12px}.kv b{color:var(--fg)}
+  a{color:var(--cmp)} .muted{color:var(--mut)}
+  .delta{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);margin-top:8px}
+  .op{font-size:10px;text-transform:uppercase;padding:1px 6px;border-radius:6px;margin-right:6px;font-weight:700}
+  .op-changed{background:#2a2410;color:var(--corr)} .op-added{background:#122a17;color:var(--fact)} .op-removed{background:#2a1414;color:var(--unk)}
+  .empty{color:var(--mut);padding:40px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>TraceDelta</h1>
+  <span class="tag">shared, source-verifiable evidence memory over SigNoz</span>
+</header>
+<div class="wrap">
+  <div class="side">
+    <h2>Active investigations</h2>
+    <div id="invlist"></div>
+    <h2>Savings &amp; trust</h2>
+    <div id="savings" class="kv"></div>
+  </div>
+  <div class="main" id="main"><div class="empty">Select an investigation.</div></div>
+</div>
+<div class="drawer" id="drawer">
+  <div class="dh"><b id="dtitle">Evidence</b><button class="btn" onclick="closeDrawer()">Close ✕</button></div>
+  <div id="dbody"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let CUR=null, INV=null;
+const TYPES=[["observed_fact","Evidence-backed facts"],["comparison",""],["correlation","Correlations"],
+             ["hypothesis","Hypotheses"],["known_unknown","Known unknowns"],["action_candidate","Action candidates"]];
+const fmtAge=s=>s<60?`${s}s`:s<3600?`${Math.floor(s/60)}m`:`${Math.floor(s/3600)}h`;
+
+async function load(){
+  const invs=await (await fetch('/api/investigations')).json();
+  $('#invlist').innerHTML = invs.length? invs.map(i=>`
+    <div class="inv" data-cap="${i.capsule_id}" data-inv="${i.investigation_id}" onclick="pick(this)">
+      <div class="svc">${i.services.join(', ')} <span class="badge ${i.stale?'stale':'fresh'}">${i.stale?'stale':'fresh'} ${fmtAge(i.age_seconds)}</span></div>
+      <div class="meta">${i.environment} · ${i.symptom} · v${i.version} (${i.versions.length} versions)</div>
+    </div>`).join('') : '<div class="empty">No capsules yet. Run the demo.</div>';
+  const sv=(await (await fetch('/api/savings')).json()).savings;
+  $('#savings').innerHTML=`
+    <div>Capsule reuses <b>${sv.capsule_reuses}</b></div>
+    <div>Dup. queries avoided <b>${sv.duplicate_queries_avoided}</b></div>
+    <div>Source bytes examined <b>${sv.source_bytes_examined.toLocaleString()}</b></div>
+    <div>Response bytes <b>${sv.response_bytes_returned.toLocaleString()}</b></div>
+    <div>Context compression <b>${sv.context_compression_ratio}×</b></div>
+    <div>Est. tokens saved <b>${sv.est_tokens_saved.toLocaleString()}</b> <span class="muted">(est.)</span></div>`;
+}
+function pick(el){document.querySelectorAll('.inv').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  INV=el.dataset.inv; render(el.dataset.cap);}
+
+async function render(capId){
+  const c=await (await fetch('/api/capsule/'+capId)).json();
+  CUR=c;
+  const f=c.freshness;
+  const versions=(await (await fetch('/api/investigations')).json()).find(i=>i.investigation_id===c.investigation_id)?.versions||[c.version];
+  let html=`<div class="btnrow">
+      <div style="font-size:15px;font-weight:600">${c.scope.services.join(', ')}</div>
+      <span class="badge ${f.stale?'stale':'fresh'}">${f.stale?'STALE':'FRESH'} · ${fmtAge(f.age_seconds)} old</span>
+      <span style="flex:1"></span>
+      <label class="muted">version</label>
+      <select id="vsel" onchange="switchVersion(this.value)">${versions.map(v=>`<option ${v===c.version?'selected':''} value="${v}">v${v}</option>`).join('')}</select>
+      <button class="btn" onclick="refresh()">Refresh → delta</button>
+      ${versions.length>1?`<button class="btn" onclick="showDelta(${c.version})">Compare v${c.version-1}→v${c.version}</button>`:''}
+    </div>`;
+  html+=`<div class="situation">${c.situation}</div>`;
+  html+=`<div class="row"><span><span class="k">env</span> ${c.scope.environment}</span>
+     <span><span class="k">symptom</span> ${c.scope.symptom}</span>
+     <span><span class="k">window</span> ${new Date(c.scope.time_window[0]*1000).toISOString().slice(0,16)} → ${new Date(c.scope.time_window[1]*1000).toISOString().slice(0,16)}</span>
+     <span><span class="k">question</span> “${c.scope.question||'—'}”</span></div>`;
+  html+=`<div id="deltabox"></div>`;
+
+  for(const [t,label] of TYPES){
+    const arr=c.claims[t]||[];
+    if(!arr.length) continue;
+    if(label) html+=`<section><h3>${label}</h3>`; else html+='<section>';
+    for(const cl of arr){
+      html+=`<div class="claim"><span class="type t-${t}">${t.replace('_',' ')}</span>
+        <span class="conf"> confidence ${cl.confidence}</span>
+        <div class="st">${cl.statement}</div>
+        ${cl.baseline?`<div class="conf">baseline: ${cl.baseline}</div>`:''}
+        <div>${(cl.evidence||[]).map(e=>`<span class="ev" onclick='drill("${capId}","${e.id}")'>🔎 ${e.kind}:${e.ref_id.slice(0,16)}${e.redactions_applied.length?` <span class="redact">🛡${e.redactions_applied.length}</span>`:''}</span>`).join('')}
+        <button class="btn" style="font-size:11px;padding:2px 8px" onclick='verify("${capId}","${cl.id}")'>verify claim</button></div>
+      </div>`;
+    }
+    html+='</section>';
+  }
+  // consumers + timeline
+  html+=`<section><h3>Consumers &amp; reuse</h3><div class="row">${(c.consumers||[]).map(x=>`<span class="badge">${x.consumer} · ${x.event}</span>`).join('')||'<span class="muted">none yet</span>'}</div></section>`;
+  $('#main').innerHTML=html;
+}
+
+async function switchVersion(v){
+  const c=await (await fetch(`/api/investigation/${CUR.investigation_id}/version/${v}`)).json();
+  render(c.capsule_id);
+}
+async function refresh(){
+  const r=await (await fetch('/api/refresh',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({capsule_id:CUR.capsule_id})})).json();
+  await load(); if(r.capsule_id){ render(r.capsule_id); setTimeout(()=>renderDelta(r),200);}
+}
+function renderDelta(r){
+  const box=$('#deltabox'); if(!box) return;
+  box.innerHTML=`<div class="delta"><b>Δ v${r.from_version}→v${r.to_version}:</b> ${r.summary}
+    ${(r.changes||[]).map(c=>`<div style="margin-top:6px"><span class="op op-${c.op}">${c.op}</span>${c.statement}
+       ${c.detail?`<div class="conf">${c.detail}</div>`:''}</div>`).join('')}
+    <div class="conf" style="margin-top:6px">${r.unchanged_count} claim(s) unchanged</div></div>`;
+}
+async function showDelta(v){
+  const cur=await (await fetch(`/api/investigation/${CUR.investigation_id}/version/${v}`)).json();
+  const prev=await (await fetch(`/api/investigation/${CUR.investigation_id}/version/${v-1}`)).json();
+  const d=await (await fetch(`/api/compare?a=${prev.capsule_id}&b=${cur.capsule_id}`)).json();
+  renderDelta({from_version:v-1,to_version:v,summary:d.summary,changes:d.changes,unchanged_count:0});
+}
+async function drill(capId,evId){
+  openDrawer('Evidence drill-down','<div class="kv">loading…</div>');
+  const r=await (await fetch('/api/drilldown',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({capsule_id:capId,evidence_id:evId})})).json();
+  $('#dbody').innerHTML=`
+    <div class="kv"><b>kind</b> ${r.kind}</div>
+    <div class="kv"><b>ref</b> ${r.ref_id}</div>
+    <div class="kv"><b>query fingerprint</b> ${r.query_fingerprint}</div>
+    <div class="kv"><b>estimated source bytes</b> ${(r.estimated_source_bytes||0).toLocaleString()}</div>
+    <div class="kv"><b>redactions</b> <span class="redact">${(r.redactions_applied||[]).join(', ')||'none'}</span></div>
+    ${r.deep_link?`<div class="kv"><b>SigNoz</b> <a href="${r.deep_link}" target="_blank">${r.deep_link}</a></div>`:''}
+    <pre>${(r.body||'').replace(/</g,'&lt;')}</pre>
+    ${r.note?`<div class="kv muted">${r.note}</div>`:''}`;
+}
+async function verify(capId,claimId){
+  openDrawer('Verify claim','<div class="kv">checking source…</div>');
+  const r=await (await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({capsule_id:capId,claim_id:claimId})})).json();
+  const ev=a=>a.map(e=>`<pre>[${e.kind}] ${e.ref_id}\nfingerprint ${e.query_fingerprint}\n${(e.excerpt||'').replace(/</g,'&lt;')}${e.note?'\n↳ '+e.note:''}${e.deep_link?'\n'+e.deep_link:''}</pre>`).join('');
+  $('#dbody').innerHTML=`<div class="kv"><b>verdict</b> ${r.verdict}</div>
+    <div class="kv"><b>claim</b> ${r.claim.statement}</div>
+    <div class="kv" style="color:var(--fact)"><b>supporting</b></div>${ev(r.supporting_evidence||[])||'<div class="kv muted">none</div>'}
+    <div class="kv" style="color:var(--unk)"><b>contradicting</b></div>${ev(r.contradicting_evidence||[])||'<div class="kv muted">none</div>'}`;
+}
+function openDrawer(t,b){$('#dtitle').textContent=t;$('#dbody').innerHTML=b;$('#drawer').classList.add('open');}
+function closeDrawer(){$('#drawer').classList.remove('open');}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "tracedelta": {
+      "command": "uv",
+      "args": ["run", "tracedelta-mcp"],
+      "env": {
+        "TRANSPORT_MODE": "stdio",
+        "TRACEDELTA_DB": "tracedelta.db",
+        "TRACEDELTA_BACKEND": "fixture"
+      }
+    }
+  }
+}
