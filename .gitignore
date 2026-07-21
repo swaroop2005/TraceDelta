@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.egg-info/
+.pytest_cache/
+pours/
+deploy/foundry/
+.foundry/
+demo.db
+tracedelta.db
