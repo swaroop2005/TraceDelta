@@ -23,6 +23,26 @@ evidence capsule**:
 > a reusable, evidence-linked, freshness-aware investigation artifact that routes
 > back to the exact telemetry.
 
+## Validation status (honest)
+
+- ✅ **Validated (real):** 24 unit tests; full end-to-end product flow on the
+  deterministic fixture backend (`make demo` → reuse + delta + verify + drill +
+  savings, 25.5× context compression, 9 duplicate queries avoided); Docker image
+  builds and runs the flow in-container; both Compose files pass `docker compose
+  config`; Foundry `casting.yaml.lock` forged by `foundryctl` v0.2.16.
+- ⏳ **Not yet validated live:** the Foundry SigNoz stack was **not booted** in the
+  build environment (ClickHouse-backed, ~2–2.5 GiB; host swap was exhausted and
+  unrelated workloads were present — booting it was unsafe). Therefore the live
+  **`signoz/api.py` REST adapter**, the **official SigNoz MCP server link**, live
+  telemetry ingestion, and TraceDelta's own OTel export **have not been confirmed
+  against a running SigNoz.** Full evidence and the exact commands to complete live
+  validation on a suitably resourced machine (≥8 GiB free RAM) are in
+  [`docs/validation.md`](docs/validation.md).
+
+The default `FixtureSigNoz` backend reproduces the incident shape so the demo/tests
+run with no backend — the blueprint-sanctioned adapter fallback (§15), clearly not a
+stand-in for live data.
+
 ## The 30-second proof
 
 ```bash

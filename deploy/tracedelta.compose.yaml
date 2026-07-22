@@ -16,6 +16,7 @@ services:
   # --- demo telemetry app --------------------------------------------------
   payment-service:
     build: ..
+    image: tracedelta:local
     command: ["python", "-m", "demo.payment_service"]
     environment:
       OTEL_SERVICE_NAME: payment-service
@@ -26,6 +27,7 @@ services:
 
   checkout-service:
     build: ..
+    image: tracedelta:local
     command: ["python", "-m", "demo.checkout_service"]
     environment:
       OTEL_SERVICE_NAME: checkout-service
@@ -38,6 +40,7 @@ services:
 
   loadgen:
     build: ..
+    image: tracedelta:local
     command: ["python", "-m", "demo.loadgen"]
     environment:
       CHECKOUT_URL: http://checkout-service:8080
@@ -59,12 +62,13 @@ services:
       SIGNOZ_URL: http://signoz-signoz-0:8080
       SIGNOZ_API_KEY: ${SIGNOZ_API_KEY:-}
     networks: [signoz-network]
-    ports: ["8000:8000"]
+    ports: ["8009:8000"]   # host 8000 may be in use; MCP still listens on 8000 in-container
     restart: unless-stopped
 
   # --- TraceDelta ----------------------------------------------------------
   tracedelta-mcp:
     build: ..
+    image: tracedelta:local
     command: ["tracedelta-mcp"]
     environment:
       TRANSPORT_MODE: http
@@ -82,6 +86,7 @@ services:
 
   tracedelta-web:
     build: ..
+    image: tracedelta:local
     command: ["tracedelta-web"]
     environment:
       WEB_HOST: 0.0.0.0
