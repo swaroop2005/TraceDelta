@@ -41,9 +41,9 @@ and [`docs/live-evidence/`](docs/live-evidence).
   `start_investigation` / `refresh_capsule` spans (the closed loop).
 - ✅ **Official SigNoz MCP server** completes an `initialize` handshake at `:8000/mcp`.
 - ✅ **Fixture tier** — 24 unit tests; `make demo` (25.5× compression); image builds.
-- ⏳ **UI screenshots pending** — the validation host had no browser; real API JSON
-  captures stand in (no fabricated screenshots). Steps to capture the four UI shots
-  are in `docs/validation.md`.
+- ✅ **Screenshots** (headless Chromium, real) — SigNoz Services + Traces of the live
+  incident, and the TraceDelta capsule / delta / evidence-drawer / savings surfaces.
+  See [`docs/live-evidence/screenshots/`](docs/live-evidence/screenshots).
 
 The default `FixtureSigNoz` backend reproduces the incident shape so the demo/tests
 run with no backend — the blueprint-sanctioned adapter fallback (§15).

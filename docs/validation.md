@@ -80,11 +80,12 @@ docker exec -e SIGNOZ_API_KEY="$JWT" -e SIGNOZ_URL=http://signoz-signoz-0:8080 \
 
 ### Limitations / notes (honest)
 
-- **UI screenshots not captured** — no browser/headless Chromium in the
-  environment. Fabricated screenshots were deliberately avoided; real API JSON
-  captures stand in. To capture the four screenshots (SigNoz Services/Traces, the
-  TraceDelta capsule, delta/version view, savings view), open `http://localhost:8080`
-  and `http://localhost:8700` on a machine with a browser while the stack runs.
+- **UI screenshots — captured** (headless Chromium against the running stack):
+  `docs/live-evidence/screenshots/` holds real shots of SigNoz **Services**
+  (checkout/payment, 100% error rate) and **Traces** (stripe.charge / 502), plus the
+  TraceDelta capsule, delta (`Δ v1→v2`), evidence drawer, and savings surfaces. The
+  SigNoz shots are live incident data; the TraceDelta UI renders its fixture-backed
+  store (the live-SigNoz path was validated via the REST adapter / MCP, above).
 - **Auth uses a session JWT** (30-min TTL) via `/api/v2/sessions/email_password`.
   A long-lived Personal Access Token is preferable for a standing deployment; the
   PAT-create REST route was not exposed to unauthenticated discovery in v0.134 and
