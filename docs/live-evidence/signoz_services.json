@@ -1,0 +1,54 @@
+[
+    {
+        "serviceName": "tracedelta-mcp",
+        "p99": 334845931,
+        "avgDuration": 175381960,
+        "numCalls": 5,
+        "callRate": 0.002824858757062147,
+        "numErrors": 0,
+        "errorRate": 0,
+        "num4XX": 0,
+        "fourXXRate": 0,
+        "dataWarning": {
+            "topLevelOps": [
+                "overflow_operation",
+                "refresh_capsule",
+                "start_investigation"
+            ]
+        }
+    },
+    {
+        "serviceName": "checkout-service",
+        "p99": 1236279993,
+        "avgDuration": 1223347803.4795322,
+        "numCalls": 342,
+        "callRate": 0.19322033898305085,
+        "numErrors": 342,
+        "errorRate": 100,
+        "num4XX": 0,
+        "fourXXRate": 0,
+        "dataWarning": {
+            "topLevelOps": [
+                "overflow_operation",
+                "POST /checkout"
+            ]
+        }
+    },
+    {
+        "serviceName": "payment-service",
+        "p99": 1205571781.5500002,
+        "avgDuration": 1203183024.6432748,
+        "numCalls": 342,
+        "callRate": 0.19322033898305085,
+        "numErrors": 342,
+        "errorRate": 100,
+        "num4XX": 0,
+        "fourXXRate": 0,
+        "dataWarning": {
+            "topLevelOps": [
+                "overflow_operation",
+                "POST /charge"
+            ]
+        }
+    }
+]

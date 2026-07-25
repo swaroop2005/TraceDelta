@@ -1,0 +1,93 @@
+{
+    "status": "success",
+    "data": {
+        "resultType": "",
+        "result": [
+            {
+                "queryName": "A",
+                "list": [
+                    {
+                        "timestamp": "2026-07-25T05:32:50.410477216Z",
+                        "data": {
+                            "durationNano": 271817413,
+                            "name": "refresh_capsule",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "94ee38ca9ffb60e0",
+                            "traceID": "c144a1d3f1b6a47b5c3ce5e2f52b5025"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:32:50.40415596Z",
+                        "data": {
+                            "durationNano": 6186452,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "b6dcff156a892b87",
+                            "traceID": "37ba79f221cd65e67ee12efb0d4c792b"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:32:50.044319557Z",
+                        "data": {
+                            "durationNano": 359642998,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "fd78984d626977e7",
+                            "traceID": "2018a5bb75837ce56f72356bf28e096a"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:30:40.578618635Z",
+                        "data": {
+                            "durationNano": 281935027,
+                            "name": "refresh_capsule",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "820e62d3e1945ec5",
+                            "traceID": "3c73356daa93ae269520db2e0db665ca"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:30:40.567369575Z",
+                        "data": {
+                            "durationNano": 11084571,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "03753c1faf524232",
+                            "traceID": "2b1f20d2397d91c748cd90d71d461a26"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:30:40.230067085Z",
+                        "data": {
+                            "durationNano": 337050552,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "1742f261cbe0f5de",
+                            "traceID": "2f13e974d4b9628b155d8df9fb7472a3"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:30:15.268707452Z",
+                        "data": {
+                            "durationNano": 114141407,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "dca43a428692052b",
+                            "traceID": "af29dc8c657897d05eed197768be9410"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:29:31.671750564Z",
+                        "data": {
+                            "durationNano": 132698243,
+                            "name": "start_investigation",
+                            "serviceName": "tracedelta-mcp",
+                            "spanID": "500b424651fa4c4e",
+                            "traceID": "f96596904c884da3783c53567ba0df02"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

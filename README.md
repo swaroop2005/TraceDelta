@@ -25,23 +25,28 @@ evidence capsule**:
 
 ## Validation status (honest)
 
-- ✅ **Validated (real):** 24 unit tests; full end-to-end product flow on the
-  deterministic fixture backend (`make demo` → reuse + delta + verify + drill +
-  savings, 25.5× context compression, 9 duplicate queries avoided); Docker image
-  builds and runs the flow in-container; both Compose files pass `docker compose
-  config`; Foundry `casting.yaml.lock` forged by `foundryctl` v0.2.16.
-- ⏳ **Not yet validated live:** the Foundry SigNoz stack was **not booted** in the
-  build environment (ClickHouse-backed, ~2–2.5 GiB; host swap was exhausted and
-  unrelated workloads were present — booting it was unsafe). Therefore the live
-  **`signoz/api.py` REST adapter**, the **official SigNoz MCP server link**, live
-  telemetry ingestion, and TraceDelta's own OTel export **have not been confirmed
-  against a running SigNoz.** Full evidence and the exact commands to complete live
-  validation on a suitably resourced machine (≥8 GiB free RAM) are in
-  [`docs/validation.md`](docs/validation.md).
+Validated against **live, self-hosted SigNoz v0.134.0 (not SigNoz Cloud)**, deployed
+by **Foundry** — full detail and evidence in [`docs/validation.md`](docs/validation.md)
+and [`docs/live-evidence/`](docs/live-evidence).
+
+- ✅ **Foundry installs SigNoz + its MCP server** (`spec.mcp.spec.enabled: true` →
+  forged `signoz-mcp`); stack healthy, ran 11h+.
+- ✅ **Real ingestion from the demo** — `checkout-service` / `payment-service` with
+  100% error rate, real 502 error logs and traces (root spans `POST /checkout` ~1.25s).
+- ✅ **TraceDelta ↔ live SigNoz (REST adapter, v0.134)** — full flow on real data:
+  `start_investigation` (100% error rate, p95 5.9× baseline) → reuse → delta →
+  `verify_claim` (supported) → `drill_down` (live trace + deep link) → savings
+  (**30.6× context compression, 6 duplicate queries avoided**).
+- ✅ **TraceDelta's own OTel in SigNoz** — `tracedelta-mcp` appears as a service with
+  `start_investigation` / `refresh_capsule` spans (the closed loop).
+- ✅ **Official SigNoz MCP server** completes an `initialize` handshake at `:8000/mcp`.
+- ✅ **Fixture tier** — 24 unit tests; `make demo` (25.5× compression); image builds.
+- ⏳ **UI screenshots pending** — the validation host had no browser; real API JSON
+  captures stand in (no fabricated screenshots). Steps to capture the four UI shots
+  are in `docs/validation.md`.
 
 The default `FixtureSigNoz` backend reproduces the incident shape so the demo/tests
-run with no backend — the blueprint-sanctioned adapter fallback (§15), clearly not a
-stand-in for live data.
+run with no backend — the blueprint-sanctioned adapter fallback (§15).
 
 ## The 30-second proof
 
@@ -95,18 +100,29 @@ AI clients / humans  ─►  TraceDelta MCP server  ─►  SigNoz (OTel: traces
 
 ## SigNoz integration (and the Foundry deployment)
 
-TraceDelta prefers the **official SigNoz MCP server**; where that upstream
-integration blocks progress, it uses documented **SigNoz REST APIs behind a clean
-adapter** (blueprint §15) — both live behind one `SigNozClient` interface. A
-deterministic `FixtureSigNoz` implements the same interface so the demo/tests need
-no running backend.
+The final deployment target is **self-hosted SigNoz** (not SigNoz Cloud), installed
+by **Foundry**. `casting.yaml` enables the MCP component, so `foundryctl` installs
+and runs **both SigNoz and the official SigNoz MCP server** (`signoz-mcp` on
+`signoz-network:8000`):
 
-SigNoz is deployed with **Foundry**:
+```yaml
+spec:
+  deployment: { flavor: compose, mode: docker }
+  mcp:
+    spec:
+      enabled: true      # Foundry installs signoz/signoz-mcp-server alongside SigNoz
+```
+
+TraceDelta consumes SigNoz through documented **SigNoz REST APIs behind a clean
+adapter** (blueprint §15); the Foundry-managed `signoz-mcp` is available for agents
+to call directly at `http://localhost:8000/mcp`. Both live behind one
+`SigNozClient` interface, and a deterministic `FixtureSigNoz` implements the same
+interface so the demo/tests need no running backend.
 
 ```bash
 make gauge        # foundryctl gauge — validate tools
-make signoz-up    # foundryctl forge (→ casting.yaml.lock + pours/) + docker compose up
-make stack-up     # overlay: demo app + SigNoz MCP + TraceDelta MCP + web
+make signoz-up    # foundryctl forge (→ casting.yaml.lock + pours/) + docker compose up (SigNoz + MCP)
+make stack-up     # overlay: demo app + TraceDelta MCP + web (wired to self-hosted SigNoz)
 ```
 
 `casting.yaml` and `casting.yaml.lock` are committed; `pours/` (the generated

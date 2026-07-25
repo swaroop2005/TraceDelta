@@ -1,0 +1,22 @@
+== start_investigation (live) ==
+status: created
+  [observed_fact] checkout-service 502 error-rate is 100.0% (baseline 0.4%).
+  [observed_fact] payment-service→stripe timeout spans are 100.0% of charge attempts (baseline 0.3%); they domina
+  [comparison] POST /checkout p95 latency is 1235ms, 5.9× the 210ms baseline.
+  [hypothesis] The slow/timing-out external payment dependency may explain the rise in checkout 502s. This is 
+== reuse ==
+reused
+== refresh (delta) ==
+refreshed - 1 claim(s) changed; no new error signature.
+== verify_claim ==
+verdict: supported
+   metric svc:checkout-service:errorRate fp=q_9651da3a1dd8f268
+== drill_down (live trace) ==
+bytes: 700 link: http://signoz-signoz-0:8080/trace/a09b93e62a627e257368ac3583d33e41
+  TRACE a09b93e62a627e257368ac3583d33e41 [live SigNoz] — 12 spans
+    checkout-service  POST /checkout  1254ms  status=0
+    checkout-service  checkout.process  1253ms  status=0
+    checkout-service  POST  12
+== report_savings ==
+{'events': 4, 'investigations': 1, 'capsule_reuses': 1, 'refreshes': 1, 'drilldowns': 1, 'source_bytes_examined': 318842, 'response_bytes_returned': 10407, 'context_compression_ratio': 30.6, 'duplicate_queries_avoided': 6, 'est_tokens_saved': 78302, '_note': 'token counts are ESTIMATES; provider invoices are the billing source of truth'}
+OTEL flushed.

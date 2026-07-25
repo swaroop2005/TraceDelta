@@ -1,9 +1,13 @@
 # TraceDelta overlay — joins the SigNoz stack that Foundry forged (casting.yaml
 # -> pours/deployment/compose.yaml) on the external `signoz-network`, and adds:
 #   - the demo telemetry app (checkout-service + payment-service + loadgen)
-#   - the official SigNoz MCP server (optional; TraceDelta can also talk to
-#     SigNoz's REST API directly via its adapter)
 #   - the TraceDelta MCP server + web workspace
+#
+# The official SigNoz MCP server is installed and run by FOUNDRY itself (mcp
+# enabled in casting.yaml -> forged `signoz-mcp` service on signoz-network:8000),
+# so this overlay does NOT define its own MCP service. TraceDelta consumes SigNoz
+# through its REST adapter (SIGNOZ_URL); agents may use the Foundry-managed
+# signoz-mcp directly at http://localhost:8000/mcp.
 #
 # Bring up SigNoz first (make signoz-up), then:  make stack-up
 name: tracedelta
@@ -48,21 +52,6 @@ services:
       RPS: "6"
     networks: [signoz-network]
     depends_on: [checkout-service]
-    restart: unless-stopped
-
-  # --- official SigNoz MCP server (optional) -------------------------------
-  # If the image is unavailable, TraceDelta falls back to the SigNoz REST API
-  # adapter (TRACEDELTA_BACKEND=signoz). See README §SigNoz integration.
-  signoz-mcp:
-    image: signoz/signoz-mcp-server:latest
-    environment:
-      TRANSPORT_MODE: http
-      MCP_SERVER_HOST: 0.0.0.0
-      MCP_SERVER_PORT: "8000"
-      SIGNOZ_URL: http://signoz-signoz-0:8080
-      SIGNOZ_API_KEY: ${SIGNOZ_API_KEY:-}
-    networks: [signoz-network]
-    ports: ["8009:8000"]   # host 8000 may be in use; MCP still listens on 8000 in-container
     restart: unless-stopped
 
   # --- TraceDelta ----------------------------------------------------------

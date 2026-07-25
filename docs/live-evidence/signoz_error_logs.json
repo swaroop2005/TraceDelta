@@ -1,0 +1,106 @@
+{
+    "status": "success",
+    "data": {
+        "resultType": "",
+        "result": [
+            {
+                "queryName": "A",
+                "list": [
+                    {
+                        "timestamp": "2026-07-25T05:33:17.663078912Z",
+                        "data": {
+                            "attributes_bool": {},
+                            "attributes_number": {
+                                "code.line.number": 41
+                            },
+                            "attributes_string": {
+                                "code.file.path": "/app/demo/checkout_service.py",
+                                "code.function.name": "checkout"
+                            },
+                            "body": "checkout failed upstream=payment-service status=502",
+                            "id": "0lGAAUUG86PDCAFxOXINFVJwjTr",
+                            "resources_string": {
+                                "deployment.environment": "production",
+                                "service.instance.id": "707cec5b-6c6d-4fd6-bca9-c07ef7c28498",
+                                "service.name": "checkout-service",
+                                "telemetry.sdk.language": "python",
+                                "telemetry.sdk.name": "opentelemetry",
+                                "telemetry.sdk.version": "1.44.0"
+                            },
+                            "scope_name": "checkout-service",
+                            "scope_string": {},
+                            "scope_version": "",
+                            "severity_number": 17,
+                            "severity_text": "ERROR",
+                            "span_id": "1fd7296b99a2f922",
+                            "trace_flags": 3,
+                            "trace_id": "028a67c07550ea38f2270fdf26f90c97"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:33:17.661519616Z",
+                        "data": {
+                            "attributes_bool": {},
+                            "attributes_number": {
+                                "code.line.number": 1740
+                            },
+                            "attributes_string": {
+                                "code.file.path": "/usr/local/lib/python3.12/site-packages/httpx/_client.py",
+                                "code.function.name": "_send_single_request"
+                            },
+                            "body": "HTTP Request: POST http://payment-service:8081/charge \"HTTP/1.1 502 Bad Gateway\"",
+                            "id": "0lGAAUU5FwzKHGds0qwUGU6Fm7H",
+                            "resources_string": {
+                                "deployment.environment": "production",
+                                "service.instance.id": "707cec5b-6c6d-4fd6-bca9-c07ef7c28498",
+                                "service.name": "checkout-service",
+                                "telemetry.sdk.language": "python",
+                                "telemetry.sdk.name": "opentelemetry",
+                                "telemetry.sdk.version": "1.44.0"
+                            },
+                            "scope_name": "httpx",
+                            "scope_string": {},
+                            "scope_version": "",
+                            "severity_number": 9,
+                            "severity_text": "INFO",
+                            "span_id": "1fd7296b99a2f922",
+                            "trace_flags": 3,
+                            "trace_id": "028a67c07550ea38f2270fdf26f90c97"
+                        }
+                    },
+                    {
+                        "timestamp": "2026-07-25T05:33:16.258422016Z",
+                        "data": {
+                            "attributes_bool": {},
+                            "attributes_number": {
+                                "code.line.number": 41
+                            },
+                            "attributes_string": {
+                                "code.file.path": "/app/demo/checkout_service.py",
+                                "code.function.name": "checkout"
+                            },
+                            "body": "checkout failed upstream=payment-service status=502",
+                            "id": "0lGAARwH3UPeZHGaLmGTfcTzbJ0",
+                            "resources_string": {
+                                "deployment.environment": "production",
+                                "service.instance.id": "707cec5b-6c6d-4fd6-bca9-c07ef7c28498",
+                                "service.name": "checkout-service",
+                                "telemetry.sdk.language": "python",
+                                "telemetry.sdk.name": "opentelemetry",
+                                "telemetry.sdk.version": "1.44.0"
+                            },
+                            "scope_name": "checkout-service",
+                            "scope_string": {},
+                            "scope_version": "",
+                            "severity_number": 17,
+                            "severity_text": "ERROR",
+                            "span_id": "9f45283c25f94339",
+                            "trace_flags": 3,
+                            "trace_id": "e5ef6b2033c1432271a541e10001ae1b"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

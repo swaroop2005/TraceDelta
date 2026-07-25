@@ -6,3 +6,8 @@ spec:
   deployment:
     flavor: compose
     mode: docker
+  # Have Foundry install and run the official SigNoz MCP server alongside SigNoz
+  # (disabled by default). TraceDelta talks to this Foundry-managed MCP service.
+  mcp:
+    spec:
+      enabled: true

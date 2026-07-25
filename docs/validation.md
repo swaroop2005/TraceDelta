@@ -1,76 +1,101 @@
 # Validation status
 
-This records exactly what was and was not validated, so the submission stays
-honest about the difference between the deterministic fixture path and a live
-SigNoz deployment.
+Two validation tiers. **Fixture: complete.** **Live self-hosted SigNoz: complete
+except UI screenshots** (no browser was available in the environment; real API
+evidence is captured instead — see `docs/live-evidence/`). The final path is
+**self-hosted SigNoz installed by Foundry — not SigNoz Cloud.**
 
-## Validated (real, reproducible)
+## Tier 1 — Fixture (deterministic, offline)
 
-| # | What | How | Result |
-|---|------|-----|--------|
-| 1 | Core engine | `make test` | **24 tests pass** — matching, versioning, delta, redaction, claim↔evidence links |
-| 2 | End-to-end product flow (fixture) | `make demo` | created → **reused** → **delta** → verify → drill → savings; **25.5× context compression, 9 duplicate queries avoided** |
-| 3 | Docker image | `docker build -t tracedelta:local .` | builds clean |
-| 4 | Image is functional | `docker run --rm tracedelta:local …` | `tracedelta-mcp` / `tracedelta-web` entrypoints present; all modules import (incl. `signoz.api`); demo runs in-container with identical numbers |
-| 5 | Overlay compose correctness | `docker compose -f deploy/tracedelta.compose.yaml config` | valid; OTLP→`signoz-ingester:4318`, `SIGNOZ_URL`→`signoz-signoz-0:8080`, external `signoz-network`, `TRACEDELTA_BACKEND=signoz`, service names correct |
-| 6 | Foundry deployment artifacts | `foundryctl forge` (v0.2.16) | real `casting.yaml.lock` generated; SigNoz compose services confirmed (clickhouse, postgres metastore, otel-collector ingester, signoz app, keeper, migrator) |
-| 7 | Forged SigNoz compose parses | `docker compose -f pours/deployment/compose.yaml config` | valid |
+| What | How | Result |
+|------|-----|--------|
+| Core engine | `make test` | **24 tests pass** |
+| End-to-end product flow | `make demo` | created → reused → delta → verify → drill → savings; **25.5× compression, 9 duplicate queries avoided** |
+| Docker image | `docker build` + `docker run` | builds; entrypoints + imports + demo run in-container |
+| Compose + Foundry artifacts | `docker compose config`, `foundryctl forge` | valid; `casting.yaml.lock` forged |
 
-## NOT validated (blocked — see below)
+## Tier 2 — Live self-hosted SigNoz (real)
 
-- **Live SigNoz stack was not booted.**
-- `tracedelta/signoz/api.py` (the real REST adapter) was **not exercised against a
-  live SigNoz instance** — it is best-effort and version-sensitive.
-- The **official SigNoz MCP server was not pulled or run** — TraceDelta's own MCP
-  interface is validated; the SigNoz-MCP ↔ TraceDelta link is not.
-- No real traces/logs/metrics were confirmed flowing into a live SigNoz, and
-  TraceDelta's own OTel export into SigNoz was not confirmed end-to-end.
-- No live SigNoz screenshots were captured (no browser available in this
-  environment; fabricated screenshots were deliberately avoided).
+**Environment:** SigNoz **v0.134.0** (self-hosted, `ee:Y`), deployed by **Foundry
+v0.2.16**. Host: 14 GiB RAM, ~9.3 GiB free at preflight, swap 2.8 GiB free;
+unrelated ResearchOS containers left stopped. Stack ran stably for 11h+.
 
-## Why the live stack was not booted (resource safety)
+**Foundry installs SigNoz *and* its MCP server.** `casting.yaml` sets
+`spec.mcp.spec.enabled: true`, so `foundryctl forge` generates a `signoz-mcp`
+service (image `signoz/signoz-mcp-server:latest`) in the SigNoz compose stack.
 
-The run was bounded by a hard memory-safety limit and by other workloads that must
-not be disturbed.
+**Endpoints:** SigNoz UI/API `:8080` · OTLP `:4317/:4318` · Foundry signoz-mcp
+`:8000/mcp` · TraceDelta MCP `:9000/mcp` · TraceDelta web `:8700`.
 
-Observed at validation time:
-
-```
-RAM:    total 14Gi | free 1.4Gi | available 4.9Gi (incl. reclaimable cache)
-Swap:   total 4.0Gi | used 4.0Gi | free 26Mi          <-- swap essentially exhausted
-Disk:   55G free                                        (not the constraint)
-Other:  6 long-running containers (researchos-*, up 3 days) sharing this host
-Ports:  8000 already in use (remapped signoz-mcp -> 8009 in the overlay)
-```
-
-The Foundry-forged SigNoz stack is ClickHouse-backed; realistic steady-state
-footprint is ~2–2.5 GiB (ClickHouse dominant), plus the TraceDelta/demo containers.
-With ~1.4 GiB truly free and **no swap headroom**, booting ClickHouse would invite
-the kernel OOM killer, whose likely target is one of the large-RSS processes —
-including the unrelated 3-day `researchos-*` workloads. That violates the stated
-safety boundary ("do not stop unrelated containers or processes"), so the stack was
-**not started**. Nothing was left running to clean up (only an image was built).
-
-## To run the live stack (on a suitably resourced machine)
-
-Requirements: **≥ 8 GiB free RAM with swap headroom**, Docker + Compose, free host
-port 8000 (or use the remapped `8009`).
+### Commands that worked
 
 ```bash
-make signoz-up      # foundryctl forge + docker compose up (SigNoz stack)
-# wait for health: docker compose -f pours/deployment/compose.yaml ps
-make stack-up       # demo app + SigNoz MCP + TraceDelta MCP + web (TRACEDELTA_BACKEND=signoz)
+# 1. Foundry — enable MCP, forge, deploy self-hosted SigNoz + MCP
+#    casting.yaml: spec.mcp.spec.enabled: true
+foundryctl forge
+docker compose -f pours/deployment/compose.yaml up -d        # SigNoz + signoz-mcp
+# signoz-signoz-0 healthy in ~20s; GET /api/v1/version -> v0.134.0
 
-# then, to complete live validation:
-# - SigNoz UI (http://localhost:8080): confirm checkout-service & payment-service,
-#   distributed traces, stripe timeout spans, retries, and the deploy marker;
-# - drive the incident:  the loadgen service does this automatically;
-# - exercise TraceDelta against live data via MCP:
-#     start_investigation → refresh_capsule → verify_claim → drill_down;
-# - confirm TraceDelta's own OTel (service.name=tracedelta-mcp) appears in SigNoz;
-# - capture screenshots: SigNoz traces, capsule UI, delta/version view, savings view.
+# 2. TraceDelta overlay — demo app + TraceDelta MCP + web
+docker compose -f deploy/tracedelta.compose.yaml up -d
+# loadgen: baseline -> deploy marker -> provider timeout -> checkout 502/retries
+
+# 3. First-user + auth (self-hosted onboarding)
+curl -X POST :8080/api/v1/register  -d '{"name":"admin","email":"admin@tracedelta.local","password":"…","orgName":"tracedelta"}'
+JWT=$(curl -X POST :8080/api/v2/sessions/email_password -d '{"email":"…","password":"…","orgID":"<org>"}' | jq -r .data.accessToken)
+
+# 4. TraceDelta full flow against the LIVE backend (inside the container, OTel on)
+docker exec -e SIGNOZ_API_KEY="$JWT" -e SIGNOZ_URL=http://signoz-signoz-0:8080 \
+  tracedelta-tracedelta-mcp-1 python live_flow.py
 ```
 
-The deterministic `FixtureSigNoz` backend (default) reproduces the same incident
-shape and is the guaranteed demo path when a live SigNoz is not available — this is
-the blueprint-sanctioned adapter fallback (§15), not a substitute for live data.
+### Results (real)
+
+- **Ingestion from the demo — confirmed in SigNoz:** `POST /api/v1/services`
+  returns `checkout-service` and `payment-service` (errorRate 100, 342 calls each,
+  p99 ~1.2 s). Real error **log** body `"checkout failed upstream=payment-service
+  status=502"` from `/app/demo/checkout_service.py`. Real **traces** with root spans
+  `POST /checkout` (~1254 ms) → `checkout.process`. → `docs/live-evidence/signoz_services.json`,
+  `signoz_error_logs.json`.
+- **TraceDelta ↔ live SigNoz (REST adapter):** the reworked `signoz/api.py`
+  (v0.134 `/api/v1/services` + `/api/v3/query_range`) drove the full flow:
+  `start_investigation` (error-rate 100 %, p95 1235 ms = 5.9× baseline) → **reused**
+  → `refresh_capsule` (delta) → `verify_claim` (**supported**, real query
+  fingerprint) → `drill_down` (live trace, SigNoz deep link) → `report_savings`
+  (**30.6× context compression, 6 duplicate queries avoided**).
+  → `docs/live-evidence/live_flow_output.txt`.
+- **TraceDelta's own OpenTelemetry in SigNoz (closed loop):** `tracedelta-mcp`
+  appears as a **service** (5 calls, p99 335 ms) with spans `start_investigation`
+  and `refresh_capsule`. → `docs/live-evidence/tracedelta_mcp_own_otel_spans.json`.
+- **Official SigNoz MCP server (Foundry-managed):** `signoz-mcp` starts, registers
+  handlers, and completes an MCP `initialize` handshake over `:8000/mcp` when given
+  a SigNoz key (`serverInfo: SigNozMCP`, tools capability); it correctly returns 401
+  without a key. → `docs/live-evidence/signoz_mcp_initialize.txt`.
+
+### Evidence files (`docs/live-evidence/`)
+
+`signoz_services.json` · `signoz_error_logs.json` ·
+`tracedelta_mcp_own_otel_spans.json` · `signoz_mcp_initialize.txt` ·
+`signoz_identity_and_mcp_health.txt` · `live_flow_output.txt`
+
+### Limitations / notes (honest)
+
+- **UI screenshots not captured** — no browser/headless Chromium in the
+  environment. Fabricated screenshots were deliberately avoided; real API JSON
+  captures stand in. To capture the four screenshots (SigNoz Services/Traces, the
+  TraceDelta capsule, delta/version view, savings view), open `http://localhost:8080`
+  and `http://localhost:8700` on a machine with a browser while the stack runs.
+- **Auth uses a session JWT** (30-min TTL) via `/api/v2/sessions/email_password`.
+  A long-lived Personal Access Token is preferable for a standing deployment; the
+  PAT-create REST route was not exposed to unauthenticated discovery in v0.134 and
+  is normally minted from the SigNoz UI (Settings → API Keys). The adapter accepts
+  either: JWT → `Authorization: Bearer`, PAT → `SIGNOZ-API-KEY`.
+- The running `tracedelta-mcp` container was hot-patched with the reworked
+  `api.py` during validation; the committed source is authoritative and
+  `deploy/tracedelta.compose.yaml` uses `build: ..`, so a fresh `make stack-up`
+  rebuilds from it.
+- The reworked REST adapter derives error-rate/latency from `/api/v1/services`;
+  reference baselines (0.4 %, 210 ms) are labelled SLO references, while all current
+  values, traces, and logs are live reads.
+- The TraceDelta **web UI** currently renders the fixture-backed store; the live
+  flow was validated through the service/REST path and the container's own OTel.
