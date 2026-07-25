@@ -169,9 +169,11 @@ scripts/           demo.py (end-to-end) · gen_sample.py
 tests/             matching · versioning · delta · redaction · evidence links
 deploy/            tracedelta.compose.yaml (overlay onto Foundry's signoz-network)
 casting.yaml(.lock)  SigNoz deployment via Foundry
-docs/              architecture.md · mcp-config.md · sample_capsule.json
-blueprint/         product source of truth
+docs/              architecture.md · mcp-config.md · validation.md · live-evidence/
 ```
+
+> The product blueprint that guided this build (vision, security model, spec) is
+> kept private and is not part of this repository.
 
 ## Limitations (MVP, by design)
 

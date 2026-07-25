@@ -7,7 +7,7 @@ SigNoz" hackathon.
   scaffolding, implementation, tests, and documentation.
 - **Human direction:** Product scope, architecture decisions, the SigNoz/Foundry
   integration strategy, the trust/redaction model, and all acceptance criteria
-  were human-specified (see `blueprint/TraceDelta-Blueprint.pdf`). The AI agent
+  were human-specified in a written product blueprint (kept private). The AI agent
   implemented against that blueprint and the hackathon rules.
 - **What is original:** All application code in `tracedelta/`, `demo/`, `scripts/`,
   the test suite, the web workspace, and the deployment wiring were written for
